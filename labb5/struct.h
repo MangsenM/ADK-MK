@@ -1,7 +1,7 @@
 #ifndef STRUCT_H
 #define STRUCT_H
 
-Typedef struct {
+typedef struct {
     int n;
     int s;
     int k;
@@ -10,5 +10,7 @@ Typedef struct {
     int** rolePerActor;
     int* lenRPA;
 } PDATA ;
+
+PDATA* initPDATA(int n, int s, int k);
 
 #endif

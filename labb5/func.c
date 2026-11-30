@@ -1,4 +1,6 @@
+#include <stdlib.h>
 
+#include "struct.h"
 
 PDATA* initPDATA(int n, int s, int k){
 

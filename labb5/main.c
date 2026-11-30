@@ -1,4 +1,8 @@
-PDATA* readproblem(){
+#include <stdio.h>
+
+#include "struct.h"
+
+PDATA* readProblem(){
     int n, s, k;
     scanf("%d%d%d", &n, &s, &k);
 
@@ -8,7 +12,7 @@ PDATA* readproblem(){
 
 
 int main(){
-    PDATA* pdata = readproblem();
+    PDATA* pdata = readProblem();
 
     return 0;
 }
