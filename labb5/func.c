@@ -137,5 +137,7 @@ int castDivas(PDATA* pdata, CDATA* cdata){
         writecastRole(pdata, cdata, 2, d2r);
     }
 
+    // make roles visited
+
     return success;
 }
