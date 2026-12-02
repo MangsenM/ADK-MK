@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "struct.h"
 
@@ -27,7 +28,7 @@ PDATA* initPDATA(int n, int s, int k){
     }
 
     pdata->rolePerActor = rolePerActor;
-    pdata->lenRPA;
+    pdata->lenRPA = lenRPA;
 
     return pdata;
 }
@@ -54,7 +55,7 @@ void destroyPDATA(PDATA* pdata){
 CDATA* initCastData(int k, int s){
     CDATA* cdata = malloc(sizeof(CDATA));
 
-    int* actorCasted = calloc(k, sizeof(int));
+    int* roleCasted = calloc(s, sizeof(int));
 
     int** castMatrix = malloc(k*sizeof(int*));
 
@@ -62,13 +63,13 @@ CDATA* initCastData(int k, int s){
         castMatrix[i] = calloc(s, sizeof(int));
     }
 
-    *cdata = (CDATA) {k, s, actorCasted, castMatrix};
+    *cdata = (CDATA) {k, s, roleCasted, castMatrix};
 
     return cdata;
 }
 
-void destroyCastData(CDATA* cdata){
-    free(cdata->actorCasted);
+void destroyCDATA(CDATA* cdata){
+    free(cdata->roleCasted);
     
     for (int i = 0 ; i < cdata->k ; i++){
         free(cdata->castMatrix[i]);
@@ -95,16 +96,18 @@ int zeroIntersectScenes(int* scenes1, int* scenes2, int len1, int len2){
     return 1; 
 }
 
-void writecastRole(PDATA* pdata, CDATA* cdata, int actor, int role){
+void writeCastRole(PDATA* pdata, CDATA* cdata, int actor, int role){
     int* scenes = pdata->scenePerRole[role-1];
     int nrScenes = pdata->lenSPR[role-1];
+
+    cdata->roleCasted[role-1] = actor;
     
     for (int i = 0; i < nrScenes ; i++){
         cdata->castMatrix[actor-1][scenes[i]-1] = role;
     }
 }
 
-int castDivas(PDATA* pdata, CDATA* cdata){
+int firstCastDivas(PDATA* pdata, CDATA* cdata){
     int success = 0;
 
     int* d1Roles = pdata->rolePerActor[0];
@@ -133,11 +136,67 @@ int castDivas(PDATA* pdata, CDATA* cdata){
     }
 
     if(success){
-        writecastRole(pdata, cdata, 1, d1r);
-        writecastRole(pdata, cdata, 2, d2r);
+        writeCastRole(pdata, cdata, 1, d1r);
+        writeCastRole(pdata, cdata, 2, d2r);
     }
 
-    // make roles visited
-
     return success;
+}
+
+int possibleCast(PDATA* pdata, CDATA* cdata, int actor, int role){
+    int* scenes = pdata->scenePerRole[role-1];
+    int nrScenes = pdata->lenSPR[role-1];
+
+    for(int i = 0 ; i < nrScenes ; i++){
+        if(cdata->castMatrix[actor-1][scenes[i]-1] != 0){
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+void castDivas(PDATA* pdata, CDATA* cdata){
+    for(int diva = 1; diva <= 2 ; diva++){
+        int* pRoles = pdata->rolePerActor[diva-1];
+        int nrRoles = pdata->lenRPA[diva-1];
+
+        for(int i = 0 ; i < nrRoles ; i++){
+            if (possibleCast(pdata,cdata,1,pRoles[i]) && possibleCast(pdata,cdata,2,pRoles[i]) && cdata->roleCasted[pRoles[i]] == 0){
+                writeCastRole(pdata,cdata,diva,pRoles[i]);
+            }
+        } 
+    }
+}
+
+void castActors(PDATA* pdata, CDATA* cdata){
+    for(int actor = 3 ; actor < pdata->k ; actor++){
+        int nrRoles = pdata->lenRPA[actor-1];
+
+        for(int i = 0 ; i < nrRoles ; i++){
+            int role = pdata->rolePerActor[actor-1][i];
+
+            if(cdata->roleCasted[i] == 0 && possibleCast(pdata,cdata,actor,role)){
+                writeCastRole(pdata,cdata,actor,role);
+            }
+        }
+    }
+}
+
+
+void printArray(int* array, int length){
+    
+    printf("[%d", *array);
+
+    for (int i = 1 ; i < length ; i++){
+        printf(", %d", array[i]);
+    }
+
+    printf("]\n");
+}
+
+void printMatrix(int** m, int row, int col){
+    for(int i = 0 ; i < row ; i++){
+        printArray(m[i], col);
+    }
 }

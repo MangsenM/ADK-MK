@@ -33,9 +33,14 @@ PDATA* readProblem(){
 
 int main(){
     PDATA* pdata = readProblem();
-    CDATA* cdata = initCastData(pdata->k, pdata->s);
+    // CDATA* cdata = initCastData(pdata->k, pdata->s);
+
+    // printf("role per actor: \n");
+    // printMatrix(pdata->rolePerActor, pdata->k, pdata->n);
+    // printf("\nprintf scene per role: \n");
+    // printMatrix(pdata->scenePerRole, pdata->n, pdata->s);
     
-    destroyCDATA(cdata);
-    destroyPDATA(pdata);
+    // destroyCDATA(cdata);
+    // destroyPDATA(pdata);
     return 0;
 }
