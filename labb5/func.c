@@ -121,7 +121,7 @@ int firstCastDivas(PDATA* pdata, CDATA* cdata){
 
         for(int j = 0; j < pdata->lenRPA[1] ; j++){
             d2r = d2Roles[j];
-            int valid = zeroIntersectScenes(pdata->scenePerRole[d1r], pdata->scenePerRole[d2r], pdata->lenSPR[d1r], pdata->lenSPR[d2r]);
+            int valid = zeroIntersectScenes(pdata->scenePerRole[d1r-1], pdata->scenePerRole[d2r-1], pdata->lenSPR[d1r-1], pdata->lenSPR[d2r-1]);
             if (valid) {
                 break;
             } else {
@@ -162,7 +162,7 @@ void castDivas(PDATA* pdata, CDATA* cdata){
         int nrRoles = pdata->lenRPA[diva-1];
 
         for(int i = 0 ; i < nrRoles ; i++){
-            if (possibleCast(pdata,cdata,1,pRoles[i]) && possibleCast(pdata,cdata,2,pRoles[i]) && cdata->roleCasted[pRoles[i]] == 0){
+            if (possibleCast(pdata,cdata,1,pRoles[i]) && possibleCast(pdata,cdata,2,pRoles[i]) && cdata->roleCasted[pRoles[i]-1] == 0){
                 writeCastRole(pdata,cdata,diva,pRoles[i]);
             }
         } 
@@ -170,18 +170,19 @@ void castDivas(PDATA* pdata, CDATA* cdata){
 }
 
 void castActors(PDATA* pdata, CDATA* cdata){
-    for(int actor = 3 ; actor < pdata->k ; actor++){
+    for(int actor = 3 ; actor <= pdata->k ; actor++){
         int nrRoles = pdata->lenRPA[actor-1];
 
         for(int i = 0 ; i < nrRoles ; i++){
             int role = pdata->rolePerActor[actor-1][i];
 
-            if(cdata->roleCasted[i] == 0 && possibleCast(pdata,cdata,actor,role)){
+            if(cdata->roleCasted[role-1] == 0 && possibleCast(pdata,cdata,actor,role)){
                 writeCastRole(pdata,cdata,actor,role);
             }
         }
     }
 }
+
 
 
 void printArray(int* array, int length){
